@@ -1,0 +1,471 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="stylesheet" href="css/style.css"><script>// Wait for DOM to load
+document.addEventListener("DOMContentLoaded", () => {
+
+  // -------------------------------
+  // 1. PASSWORD TOGGLE (Eye Icon)
+  // -------------------------------
+  const passwordFields = document.querySelectorAll('input[type="password"]');
+
+  passwordFields.forEach((input) => {
+    // Create toggle button
+    const toggleBtn = document.createElement("span");
+    toggleBtn.textContent = "👁️";
+    toggleBtn.style.cursor = "pointer";
+    toggleBtn.style.position = "absolute";
+    toggleBtn.style.right = "15px";
+    toggleBtn.style.top = "50%";
+    toggleBtn.style.transform = "translateY(-50%)";
+    toggleBtn.style.userSelect = "none";
+
+    // Wrap input
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "relative";
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+    wrapper.appendChild(toggleBtn);
+
+    toggleBtn.addEventListener("click", () => {
+      input.type = input.type === "password" ? "text" : "password";
+    });
+  });
+
+  // -------------------------------
+  // 2. FORM VALIDATION (Login, Signup, Deposit, Withdraw, Trade, Profile)
+  // -------------------------------
+  const forms = document.querySelectorAll("form, .profile-box, .deposit-box, .withdraw-box, .trade-box, .signup-box, .login-box");
+
+  forms.forEach((form) => {
+    const btn = form.querySelector(".btn");
+    if (btn) {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const inputs = form.querySelectorAll("input, select");
+        let valid = true;
+
+        inputs.forEach((input) => {
+          if (input.hasAttribute("required") && input.value.trim() === "") {
+            valid = false;
+            input.style.border = "2px solid #f87171"; // red border for error
+          } else {
+            input.style.border = "none";
+          }
+        });
+
+        if (valid) {
+          alert("Form submitted successfully! (Demo only)");
+        } else {
+          alert("Please fill all required fields.");
+        }
+      });
+    }
+  });
+
+  // -------------------------------
+  // 3. USER BALANCE DEMO (Dashboard, Trade, Profile)
+  // -------------------------------
+  const userInfo = document.querySelector(".user-info");
+  let balance = 0; // demo initial balance
+  if (userInfo) {
+    const balanceEl = document.createElement("span");
+    balanceEl.style.marginLeft = "5px";
+    balanceEl.textContent = `$${balance.toFixed(2)}`;
+    userInfo.insertBefore(balanceEl, userInfo.querySelector("button"));
+  }
+
+  // -------------------------------
+  // 4. COIN TICKER ANIMATION
+  // -------------------------------
+  const ticker = document.querySelector(".ticker");
+  if (ticker) {
+    let offset = 0;
+    const speed = 0.5; // pixels per frame
+    function animateTicker() {
+      offset -= speed;
+      if (Math.abs(offset) >= ticker.scrollWidth / 2) {
+        offset = 0;
+      }
+      ticker.style.transform = `translateX(${offset}px)`;
+      requestAnimationFrame(animateTicker);
+    }
+    animateTicker();
+  }
+
+  // -------------------------------
+  // 5. TRADE BUTTONS DEMO (Update Balance)
+  // -------------------------------
+  const buyBtn = document.querySelector("#buy-btn") || document.querySelector(".trade-box .btn:nth-of-type(1)");
+  const sellBtn = document.querySelector("#sell-btn") || document.querySelector(".trade-box .btn:nth-of-type(2)");
+
+  if (buyBtn) {
+    buyBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#buy-amount")?.value) || 0;
+      const price = parseFloat(document.querySelector("#buy-price")?.value) || 0;
+      if (amount > 0 && price > 0) {
+        balance -= amount * price;
+        updateBalance();
+        alert(`Bought ${amount} coins for $${(amount*price).toFixed(2)}`);
+      } else {
+        alert("Enter valid amount and price");
+      }
+    });
+  }
+
+  if (sellBtn) {
+    sellBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#sell-amount")?.value) || 0;
+      const price = parseFloat(document.querySelector("#sell-price")?.value) || 0;
+      if (amount > 0 && price > 0) {
+        balance += amount * price;
+        updateBalance();
+        alert(`Sold ${amount} coins for $${(amount*price).toFixed(2)}`);
+      } else {
+        alert("Enter valid amount and price");
+      }
+    });
+  }
+
+  function updateBalance() {
+    if (userInfo) {
+      const balanceEl = userInfo.querySelector("span");
+      if (balanceEl) balanceEl.textContent = `$${balance.toFixed(2)}`;
+    }
+  }
+
+  // -------------------------------
+  // 6. DEPOSIT / WITHDRAW DEMO
+  // -------------------------------
+  const depositBtn = document.querySelector(".deposit-box .btn");
+  const withdrawBtn = document.querySelector(".withdraw-box .btn");
+
+  if (depositBtn) {
+    depositBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#deposit-amount")?.value) || 0;
+      if (amount > 0) {
+        balance += amount;
+        updateBalance();
+        alert(`Deposited $${amount.toFixed(2)}`);
+      } else {
+        alert("Enter a valid deposit amount");
+      }
+    });
+  }
+
+  if (withdrawBtn) {
+    withdrawBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#amount")?.value) || 0;
+      if (amount > 0 && amount <= balance) {
+        balance -= amount;
+        updateBalance();
+        alert(`Withdrew $${amount.toFixed(2)}`);
+      } else {
+        alert("Invalid withdrawal amount");
+      }
+    });
+  }
+
+  // -------------------------------
+  // 7. NAVIGATION LINKS (Demo Alerts)
+  // -------------------------------
+  const navLinks = document.querySelectorAll("a[href]");
+  navLinks.forEach(link => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if(href && href.endsWith(".html")) {
+        // Allow normal navigation in local testing
+      } else {
+        e.preventDefault();
+        alert("Navigation demo only");
+      }
+    });
+  });
+
+});</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onchain Trade</title>
+
+<style>
+
+/* GLOBAL */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+}
+
+/* TOP CRYPTO TICKER */
+
+.ticker-wrap{
+width:100%;
+overflow:hidden;
+background:#020617;
+border-bottom:1px solid #1e293b;
+}
+
+.ticker{
+display:flex;
+width:max-content;
+animation:scroll 25s linear infinite;
+}
+
+.ticker-item{
+padding:10px 40px;
+font-size:14px;
+color:#22c55e;
+white-space:nowrap;
+}
+
+@keyframes scroll{
+0%{transform:translateX(100%);}
+100%{transform:translateX(-100%);}
+}
+
+/* NAVBAR */
+
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 60px;
+background:#020617;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+color:#38bdf8;
+}
+
+.nav-links a{
+margin-left:30px;
+text-decoration:none;
+color:white;
+font-size:15px;
+}
+
+.nav-links a:hover{
+color:#38bdf8;
+}
+
+/* HERO */
+
+.hero{
+text-align:center;
+padding:100px 20px;
+}
+
+.hero h1{
+font-size:48px;
+margin-bottom:20px;
+}
+
+.hero p{
+color:#94a3b8;
+font-size:18px;
+margin-bottom:40px;
+}
+
+.hero button{
+padding:15px 35px;
+border:none;
+border-radius:6px;
+background:#2563eb;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+.hero button:hover{
+background:#1d4ed8;
+}
+
+/* MARKET SECTION */
+
+.market{
+padding:80px 60px;
+}
+
+.market h2{
+text-align:center;
+margin-bottom:50px;
+font-size:32px;
+}
+
+.coin-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:30px;
+}
+
+.coin-card{
+background:#020617;
+padding:25px;
+border-radius:10px;
+text-align:center;
+transition:0.3s;
+}
+
+.coin-card:hover{
+transform:translateY(-8px);
+background:#020617;
+box-shadow:0 10px 25px rgba(0,0,0,0.5);
+}
+
+.coin-card h3{
+margin-bottom:10px;
+}
+
+.coin-card p{
+color:#22c55e;
+}
+
+/* STATS */
+
+.stats{
+display:flex;
+justify-content:space-around;
+padding:80px 20px;
+background:#020617;
+}
+
+.stat{
+text-align:center;
+}
+
+.stat h2{
+font-size:36px;
+color:#38bdf8;
+}
+
+/* FOOTER */
+
+footer{
+text-align:center;
+padding:30px;
+background:#020617;
+color:#94a3b8;
+}
+
+</style>
+
+</head>
+<body>
+
+<!-- CRYPTO TICKER -->
+
+<div class="ticker-wrap">
+<div class="ticker">
+<div class="ticker-item">BTC $67,420 ▲1.2%</div>
+<div class="ticker-item">ETH $3,210 ▲0.8%</div>
+<div class="ticker-item">BNB $590 ▲0.5%</div>
+<div class="ticker-item">SOL $145 ▼0.4%</div>
+<div class="ticker-item">XRP $0.62 ▲2.1%</div>
+<div class="ticker-item">ADA $0.71 ▲1.7%</div>
+</div>
+</div>
+
+<!-- NAVBAR -->
+
+<div class="navbar">
+
+<div class="logo">Onchain Trade</div>
+
+<div class="nav-links">
+<a href="#">Home</a>
+<a href="#">Markets</a>
+<a href="#">Login</a>
+<a href="#">Register</a>
+</div>
+
+</div>
+
+<!-- HERO -->
+
+<section class="hero">
+
+<h1>Trade Crypto Securely</h1>
+
+<p>Professional digital asset trading platform with advanced tools.</p>
+
+<button>Start Trading</button>
+
+</section>
+
+<!-- MARKET -->
+
+<section class="market">
+
+<h2>Popular Markets</h2>
+
+<div class="coin-grid">
+
+<div class="coin-card">
+<h3>Bitcoin</h3>
+<p>$67,420</p>
+</div>
+
+<div class="coin-card">
+<h3>Ethereum</h3>
+<p>$3,210</p>
+</div>
+
+<div class="coin-card">
+<h3>BNB</h3>
+<p>$590</p>
+</div>
+
+<div class="coin-card">
+<h3>Solana</h3>
+<p>$145</p>
+</div>
+
+</div>
+
+</section>
+
+<!-- STATS -->
+
+<section class="stats">
+
+<div class="stat">
+<h2>120K+</h2>
+<p>Users</p>
+</div>
+
+<div class="stat">
+<h2>$3B+</h2>
+<p>Trading Volume</p>
+</div>
+
+<div class="stat">
+<h2>150+</h2>
+<p>Markets</p>
+</div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+<p>© 2026 Onchain Trade. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>
+```

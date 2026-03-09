@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>// Wait for DOM to load
+document.addEventListener("DOMContentLoaded", () => {
+
+  // -------------------------------
+  // 1. PASSWORD TOGGLE (Eye Icon)
+  // -------------------------------
+  const passwordFields = document.querySelectorAll('input[type="password"]');
+
+  passwordFields.forEach((input) => {
+    // Create toggle button
+    const toggleBtn = document.createElement("span");
+    toggleBtn.textContent = "👁️";
+    toggleBtn.style.cursor = "pointer";
+    toggleBtn.style.position = "absolute";
+    toggleBtn.style.right = "15px";
+    toggleBtn.style.top = "50%";
+    toggleBtn.style.transform = "translateY(-50%)";
+    toggleBtn.style.userSelect = "none";
+
+    // Wrap input
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "relative";
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+    wrapper.appendChild(toggleBtn);
+
+    toggleBtn.addEventListener("click", () => {
+      input.type = input.type === "password" ? "text" : "password";
+    });
+  });
+
+  // -------------------------------
+  // 2. FORM VALIDATION (Login, Signup, Deposit, Withdraw, Trade, Profile)
+  // -------------------------------
+  const forms = document.querySelectorAll("form, .profile-box, .deposit-box, .withdraw-box, .trade-box, .signup-box, .login-box");
+
+  forms.forEach((form) => {
+    const btn = form.querySelector(".btn");
+    if (btn) {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const inputs = form.querySelectorAll("input, select");
+        let valid = true;
+
+        inputs.forEach((input) => {
+          if (input.hasAttribute("required") && input.value.trim() === "") {
+            valid = false;
+            input.style.border = "2px solid #f87171"; // red border for error
+          } else {
+            input.style.border = "none";
+          }
+        });
+
+        if (valid) {
+          alert("Form submitted successfully! (Demo only)");
+        } else {
+          alert("Please fill all required fields.");
+        }
+      });
+    }
+  });
+
+  // -------------------------------
+  // 3. USER BALANCE DEMO (Dashboard, Trade, Profile)
+  // -------------------------------
+  const userInfo = document.querySelector(".user-info");
+  let balance = 0; // demo initial balance
+  if (userInfo) {
+    const balanceEl = document.createElement("span");
+    balanceEl.style.marginLeft = "5px";
+    balanceEl.textContent = `$${balance.toFixed(2)}`;
+    userInfo.insertBefore(balanceEl, userInfo.querySelector("button"));
+  }
+
+  // -------------------------------
+  // 4. COIN TICKER ANIMATION
+  // -------------------------------
+  const ticker = document.querySelector(".ticker");
+  if (ticker) {
+    let offset = 0;
+    const speed = 0.5; // pixels per frame
+    function animateTicker() {
+      offset -= speed;
+      if (Math.abs(offset) >= ticker.scrollWidth / 2) {
+        offset = 0;
+      }
+      ticker.style.transform = `translateX(${offset}px)`;
+      requestAnimationFrame(animateTicker);
+    }
+    animateTicker();
+  }
+
+  // -------------------------------
+  // 5. TRADE BUTTONS DEMO (Update Balance)
+  // -------------------------------
+  const buyBtn = document.querySelector("#buy-btn") || document.querySelector(".trade-box .btn:nth-of-type(1)");
+  const sellBtn = document.querySelector("#sell-btn") || document.querySelector(".trade-box .btn:nth-of-type(2)");
+
+  if (buyBtn) {
+    buyBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#buy-amount")?.value) || 0;
+      const price = parseFloat(document.querySelector("#buy-price")?.value) || 0;
+      if (amount > 0 && price > 0) {
+        balance -= amount * price;
+        updateBalance();
+        alert(`Bought ${amount} coins for $${(amount*price).toFixed(2)}`);
+      } else {
+        alert("Enter valid amount and price");
+      }
+    });
+  }
+
+  if (sellBtn) {
+    sellBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#sell-amount")?.value) || 0;
+      const price = parseFloat(document.querySelector("#sell-price")?.value) || 0;
+      if (amount > 0 && price > 0) {
+        balance += amount * price;
+        updateBalance();
+        alert(`Sold ${amount} coins for $${(amount*price).toFixed(2)}`);
+      } else {
+        alert("Enter valid amount and price");
+      }
+    });
+  }
+
+  function updateBalance() {
+    if (userInfo) {
+      const balanceEl = userInfo.querySelector("span");
+      if (balanceEl) balanceEl.textContent = `$${balance.toFixed(2)}`;
+    }
+  }
+
+  // -------------------------------
+  // 6. DEPOSIT / WITHDRAW DEMO
+  // -------------------------------
+  const depositBtn = document.querySelector(".deposit-box .btn");
+  const withdrawBtn = document.querySelector(".withdraw-box .btn");
+
+  if (depositBtn) {
+    depositBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#deposit-amount")?.value) || 0;
+      if (amount > 0) {
+        balance += amount;
+        updateBalance();
+        alert(`Deposited $${amount.toFixed(2)}`);
+      } else {
+        alert("Enter a valid deposit amount");
+      }
+    });
+  }
+
+  if (withdrawBtn) {
+    withdrawBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#amount")?.value) || 0;
+      if (amount > 0 && amount <= balance) {
+        balance -= amount;
+        updateBalance();
+        alert(`Withdrew $${amount.toFixed(2)}`);
+      } else {
+        alert("Invalid withdrawal amount");
+      }
+    });
+  }
+
+  // -------------------------------
+  // 7. NAVIGATION LINKS (Demo Alerts)
+  // -------------------------------
+  const navLinks = document.querySelectorAll("a[href]");
+  navLinks.forEach(link => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if(href && href.endsWith(".html")) {
+        // Allow normal navigation in local testing
+      } else {
+        e.preventDefault();
+        alert("Navigation demo only");
+      }
+    });
+  });
+
+});</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trade - On-Chain</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      background: #0f0f15;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      background: #1f1f2a;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+    }
+    .brand-text {
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .user-info {
+      color: white;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .logout-btn {
+      padding: 8px 15px;
+      background: linear-gradient(90deg,#7c3aed,#c084fc);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Coin Ticker */
+    .ticker-container {
+      overflow: hidden;
+      background: #111118;
+    }
+    .ticker {
+      display: flex;
+      gap: 50px;
+      padding: 10px 0;
+      white-space: nowrap;
+      color: white;
+      font-weight: bold;
+      animation: tickerScroll 30s linear infinite;
+    }
+    .ticker div {
+      display: inline-block;
+    }
+    @keyframes tickerScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Main Content */
+    .main {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 20px 40px;
+    }
+
+    /* Market Chart */
+    .chart-box {
+      flex: 2;
+      min-width: 300px;
+      background: rgba(48,25,52,0.9);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 20px rgba(48,25,52,0.6);
+      color: white;
+      text-align: center;
+      height: 400px;
+    }
+
+    /* Trade Box */
+    .trade-box {
+      flex: 1;
+      min-width: 280px;
+      background: rgba(48,25,52,0.9);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 20px rgba(48,25,52,0.6);
+    }
+    .trade-box label {
+      display: block;
+      margin-bottom: 5px;
+      color: white;
+      font-size: 14px;
+    }
+    .trade-box input, .trade-box select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(0,0,0,0.4);
+      color: white;
+      font-size: 14px;
+    }
+    .trade-box .btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+      background: linear-gradient(90deg,#7c3aed,#c084fc);
+      box-shadow: 0 0 15px #7c3aed;
+      transition: 0.3s;
+    }
+    .trade-box .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #c084fc;
+    }
+
+    /* Recent Trades */
+    .recent-trades {
+      flex: 1;
+      min-width: 280px;
+      background: rgba(48,25,52,0.9);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 20px rgba(48,25,52,0.6);
+      color: white;
+      margin-top: 20px;
+    }
+    .recent-trades h3 {
+      margin-top: 0;
+    }
+    .recent-trades ul {
+      list-style: none;
+      padding: 0;
+    }
+    .recent-trades li {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Scrollbar hide for ticker */
+    .ticker::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <img src="images/logo.png" alt="Logo">
+      <div class="brand-text">On-Chain</div>
+    </div>
+    <div class="user-info">
+      Balance: $0.00
+      <button class="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <!-- Coin Ticker -->
+  <div class="ticker-container">
+    <div class="ticker">
+      <div>BTC $28,432 ▲1.2%</div>
+      <div>ETH $1,832 ▼0.8%</div>
+      <div>BNB $320 ▲0.5%</div>
+      <div>XRP $0.62 ▲2.0%</div>
+      <div>ADA $0.35 ▼1.5%</div>
+      <div>DOGE $0.073 ▲0.8%</div>
+      <div>MATIC $1.25 ▲1.1%</div>
+      <div>SOL $22.50 ▲1.3%</div>
+      <div>LTC $95.30 ▼0.9%</div>
+      <div>LINK $7.80 ▲0.5%</div>
+      <div>DOT $6.50 ▲1.0%</div>
+      <div>UNI $5.60 ▼0.6%</div>
+      <div>AVAX $18.20 ▲1.5%</div>
+      <div>ATOM $12.80 ▲0.9%</div>
+      <div>XLM $0.12 ▼0.4%</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+
+    <!-- Market Chart -->
+    <div class="chart-box">
+      <h2>Market Chart</h2>
+      <p>Chart placeholder (candlestick / line chart)</p>
+    </div>
+
+    <!-- Trade Box -->
+    <div class="trade-box">
+      <h3>Buy Cryptocurrency</h3>
+      <label for="buy-coin">Select Coin</label>
+      <select id="buy-coin">
+        <option value="BTC">Bitcoin (BTC)</option>
+        <option value="ETH">Ethereum (ETH)</option>
+        <option value="BNB">BNB</option>
+        <option value="XRP">XRP</option>
+        <option value="ADA">ADA</option>
+      </select>
+
+      <label for="buy-amount">Amount</label>
+      <input type="number" id="buy-amount" placeholder="Enter amount">
+
+      <label for="buy-price">Price per Coin</label>
+      <input type="number" id="buy-price" placeholder="Enter price">
+
+      <button class="btn">Buy Now</button>
+
+      <h3 style="margin-top:30px;">Sell Cryptocurrency</h3>
+      <label for="sell-coin">Select Coin</label>
+      <select id="sell-coin">
+        <option value="BTC">Bitcoin (BTC)</option>
+        <option value="ETH">Ethereum (ETH)</option>
+        <option value="BNB">BNB</option>
+        <option value="XRP">XRP</option>
+        <option value="ADA">ADA</option>
+      </select>
+
+      <label for="sell-amount">Amount</label>
+      <input type="number" id="sell-amount" placeholder="Enter amount">
+
+      <label for="sell-price">Price per Coin</label>
+      <input type="number" id="sell-price" placeholder="Enter price">
+
+      <button class="btn">Sell Now</button>
+    </div>
+
+    <!-- Recent Trades -->
+    <div class="recent-trades">
+      <h3>Recent Trades</h3>
+      <ul>
+        <li>BTC Buy 0</li>
+        <li>ETH Sell 0</li>
+        <li>BNB Buy 0</li>
+        <li>XRP Sell 0</li>
+        <li>ADA Buy 0</li>
+      </ul>
+    </div>
+
+  </div>
+
+</body>
+</html>

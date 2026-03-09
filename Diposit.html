@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>// Wait for DOM to load
+document.addEventListener("DOMContentLoaded", () => {
+
+  // -------------------------------
+  // 1. PASSWORD TOGGLE (Eye Icon)
+  // -------------------------------
+  const passwordFields = document.querySelectorAll('input[type="password"]');
+
+  passwordFields.forEach((input) => {
+    // Create toggle button
+    const toggleBtn = document.createElement("span");
+    toggleBtn.textContent = "👁️";
+    toggleBtn.style.cursor = "pointer";
+    toggleBtn.style.position = "absolute";
+    toggleBtn.style.right = "15px";
+    toggleBtn.style.top = "50%";
+    toggleBtn.style.transform = "translateY(-50%)";
+    toggleBtn.style.userSelect = "none";
+
+    // Wrap input
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "relative";
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+    wrapper.appendChild(toggleBtn);
+
+    toggleBtn.addEventListener("click", () => {
+      input.type = input.type === "password" ? "text" : "password";
+    });
+  });
+
+  // -------------------------------
+  // 2. FORM VALIDATION (Login, Signup, Deposit, Withdraw, Trade, Profile)
+  // -------------------------------
+  const forms = document.querySelectorAll("form, .profile-box, .deposit-box, .withdraw-box, .trade-box, .signup-box, .login-box");
+
+  forms.forEach((form) => {
+    const btn = form.querySelector(".btn");
+    if (btn) {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const inputs = form.querySelectorAll("input, select");
+        let valid = true;
+
+        inputs.forEach((input) => {
+          if (input.hasAttribute("required") && input.value.trim() === "") {
+            valid = false;
+            input.style.border = "2px solid #f87171"; // red border for error
+          } else {
+            input.style.border = "none";
+          }
+        });
+
+        if (valid) {
+          alert("Form submitted successfully! (Demo only)");
+        } else {
+          alert("Please fill all required fields.");
+        }
+      });
+    }
+  });
+
+  // -------------------------------
+  // 3. USER BALANCE DEMO (Dashboard, Trade, Profile)
+  // -------------------------------
+  const userInfo = document.querySelector(".user-info");
+  let balance = 0; // demo initial balance
+  if (userInfo) {
+    const balanceEl = document.createElement("span");
+    balanceEl.style.marginLeft = "5px";
+    balanceEl.textContent = `$${balance.toFixed(2)}`;
+    userInfo.insertBefore(balanceEl, userInfo.querySelector("button"));
+  }
+
+  // -------------------------------
+  // 4. COIN TICKER ANIMATION
+  // -------------------------------
+  const ticker = document.querySelector(".ticker");
+  if (ticker) {
+    let offset = 0;
+    const speed = 0.5; // pixels per frame
+    function animateTicker() {
+      offset -= speed;
+      if (Math.abs(offset) >= ticker.scrollWidth / 2) {
+        offset = 0;
+      }
+      ticker.style.transform = `translateX(${offset}px)`;
+      requestAnimationFrame(animateTicker);
+    }
+    animateTicker();
+  }
+
+  // -------------------------------
+  // 5. TRADE BUTTONS DEMO (Update Balance)
+  // -------------------------------
+  const buyBtn = document.querySelector("#buy-btn") || document.querySelector(".trade-box .btn:nth-of-type(1)");
+  const sellBtn = document.querySelector("#sell-btn") || document.querySelector(".trade-box .btn:nth-of-type(2)");
+
+  if (buyBtn) {
+    buyBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#buy-amount")?.value) || 0;
+      const price = parseFloat(document.querySelector("#buy-price")?.value) || 0;
+      if (amount > 0 && price > 0) {
+        balance -= amount * price;
+        updateBalance();
+        alert(`Bought ${amount} coins for $${(amount*price).toFixed(2)}`);
+      } else {
+        alert("Enter valid amount and price");
+      }
+    });
+  }
+
+  if (sellBtn) {
+    sellBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#sell-amount")?.value) || 0;
+      const price = parseFloat(document.querySelector("#sell-price")?.value) || 0;
+      if (amount > 0 && price > 0) {
+        balance += amount * price;
+        updateBalance();
+        alert(`Sold ${amount} coins for $${(amount*price).toFixed(2)}`);
+      } else {
+        alert("Enter valid amount and price");
+      }
+    });
+  }
+
+  function updateBalance() {
+    if (userInfo) {
+      const balanceEl = userInfo.querySelector("span");
+      if (balanceEl) balanceEl.textContent = `$${balance.toFixed(2)}`;
+    }
+  }
+
+  // -------------------------------
+  // 6. DEPOSIT / WITHDRAW DEMO
+  // -------------------------------
+  const depositBtn = document.querySelector(".deposit-box .btn");
+  const withdrawBtn = document.querySelector(".withdraw-box .btn");
+
+  if (depositBtn) {
+    depositBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#deposit-amount")?.value) || 0;
+      if (amount > 0) {
+        balance += amount;
+        updateBalance();
+        alert(`Deposited $${amount.toFixed(2)}`);
+      } else {
+        alert("Enter a valid deposit amount");
+      }
+    });
+  }
+
+  if (withdrawBtn) {
+    withdrawBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#amount")?.value) || 0;
+      if (amount > 0 && amount <= balance) {
+        balance -= amount;
+        updateBalance();
+        alert(`Withdrew $${amount.toFixed(2)}`);
+      } else {
+        alert("Invalid withdrawal amount");
+      }
+    });
+  }
+
+  // -------------------------------
+  // 7. NAVIGATION LINKS (Demo Alerts)
+  // -------------------------------
+  const navLinks = document.querySelectorAll("a[href]");
+  navLinks.forEach(link => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if(href && href.endsWith(".html")) {
+        // Allow normal navigation in local testing
+      } else {
+        e.preventDefault();
+        alert("Navigation demo only");
+      }
+    });
+  });
+
+});</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deposit - On-Chain</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      background: #0f0f15; /* dark background */
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    /* Brand with logo */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+    .brand-text {
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .page-title {
+      color: white;
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .sub-text {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .deposit-box {
+      max-width: 500px;
+      width: 100%;
+      padding: 40px;
+      background: rgba(48, 25, 52, 0.9); /* dark indigo */
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 0 20px rgba(48,25,52,0.6);
+    }
+
+    .deposit-box label {
+      color: white;
+      font-size: 14px;
+    }
+
+    .deposit-box input, .deposit-box select {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0 20px 0;
+      border: none;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.4);
+      color: white;
+      font-size: 16px;
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 10px;
+      background: linear-gradient(90deg,#7c3aed,#c084fc);
+      font-size: 16px;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px #7c3aed;
+      border: none;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #c084fc;
+    }
+
+    .info-text {
+      color: #cbd5e1;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .back-link a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .back-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Brand + Logo -->
+  <div class="brand">
+    <img src="images/logo.png" alt="On-Chain Logo"> <!-- Replace with your logo path -->
+    <div class="brand-text">On-Chain</div>
+  </div>
+
+  <!-- Title & subtitle -->
+  <div class="page-title">Deposit Funds</div>
+  <div class="sub-text">Add funds to your On-Chain account securely</div>
+
+  <!-- Deposit Box -->
+  <div class="deposit-box">
+    
+    <!-- Select Payment Method -->
+    <label for="payment-method">Payment Method</label>
+    <select id="payment-method">
+      <option value="crypto">Crypto Wallet</option>
+      <option value="bank">Bank Transfer</option>
+      <option value="card">Credit / Debit Card</option>
+    </select>
+
+    <!-- Amount -->
+    <label for="amount">Amount</label>
+    <input type="number" id="amount" placeholder="Enter amount to deposit">
+
+    <!-- Optional: Transaction ID for Crypto -->
+    <label for="txid">Transaction ID (if crypto)</label>
+    <input type="text" id="txid" placeholder="Enter transaction ID">
+
+    <!-- Fund Password -->
+    <label for="fund-password">Fund Password</label>
+    <input type="password" id="fund-password" placeholder="Enter your fund password">
+
+    <!-- Deposit Button -->
+    <button class="btn">Deposit Now</button>
+
+    <p class="info-text">Ensure your fund password is correct. Cryptocurrency deposits may take several minutes to confirm.</p>
+
+    <!-- Back to dashboard/home -->
+    <div class="back-link">
+      <a href="dashboard.html">Back to Dashboard</a>
+    </div>
+  </div>
+
+</body>
+</html>

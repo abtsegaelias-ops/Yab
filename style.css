@@ -1,0 +1,63 @@
+```css
+/* =========================
+GLOBAL
+========================= */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#020617;
+color:white;
+line-height:1.6;
+}
+
+/* =========================
+SCROLL BAR
+========================= */
+
+::-webkit-scrollbar{
+width:6px;
+}
+
+::-webkit-scrollbar-track{
+background:#020617;
+}
+
+::-webkit-scrollbar-thumb{
+background:#2563eb;
+border-radius:10px;
+}
+
+/* =========================
+CRYPTO TICKER
+========================= */
+
+.ticker-wrap{
+width:100%;
+overflow:hidden;
+background:#020617;
+border-bottom:1px solid #1e293b;
+}
+
+.ticker{
+display:flex;
+animation:scroll 25s linear infinite;
+}
+
+.ticker-item{
+padding:12px 40px;
+white-space:nowrap;
+color:#22c55e;
+font-weight:500;
+}
+
+@keyframes scroll{
+
+0%{
+transform:translateX
+```

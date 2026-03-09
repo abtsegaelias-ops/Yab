@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>// Wait for DOM to load
+document.addEventListener("DOMContentLoaded", () => {
+
+  // -------------------------------
+  // 1. PASSWORD TOGGLE (Eye Icon)
+  // -------------------------------
+  const passwordFields = document.querySelectorAll('input[type="password"]');
+
+  passwordFields.forEach((input) => {
+    // Create toggle button
+    const toggleBtn = document.createElement("span");
+    toggleBtn.textContent = "👁️";
+    toggleBtn.style.cursor = "pointer";
+    toggleBtn.style.position = "absolute";
+    toggleBtn.style.right = "15px";
+    toggleBtn.style.top = "50%";
+    toggleBtn.style.transform = "translateY(-50%)";
+    toggleBtn.style.userSelect = "none";
+
+    // Wrap input
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "relative";
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+    wrapper.appendChild(toggleBtn);
+
+    toggleBtn.addEventListener("click", () => {
+      input.type = input.type === "password" ? "text" : "password";
+    });
+  });
+
+  // -------------------------------
+  // 2. FORM VALIDATION (Login, Signup, Deposit, Withdraw, Trade, Profile)
+  // -------------------------------
+  const forms = document.querySelectorAll("form, .profile-box, .deposit-box, .withdraw-box, .trade-box, .signup-box, .login-box");
+
+  forms.forEach((form) => {
+    const btn = form.querySelector(".btn");
+    if (btn) {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const inputs = form.querySelectorAll("input, select");
+        let valid = true;
+
+        inputs.forEach((input) => {
+          if (input.hasAttribute("required") && input.value.trim() === "") {
+            valid = false;
+            input.style.border = "2px solid #f87171"; // red border for error
+          } else {
+            input.style.border = "none";
+          }
+        });
+
+        if (valid) {
+          alert("Form submitted successfully! (Demo only)");
+        } else {
+          alert("Please fill all required fields.");
+        }
+      });
+    }
+  });
+
+  // -------------------------------
+  // 3. USER BALANCE DEMO (Dashboard, Trade, Profile)
+  // -------------------------------
+  const userInfo = document.querySelector(".user-info");
+  let balance = 0; // demo initial balance
+  if (userInfo) {
+    const balanceEl = document.createElement("span");
+    balanceEl.style.marginLeft = "5px";
+    balanceEl.textContent = `$${balance.toFixed(2)}`;
+    userInfo.insertBefore(balanceEl, userInfo.querySelector("button"));
+  }
+
+  // -------------------------------
+  // 4. COIN TICKER ANIMATION
+  // -------------------------------
+  const ticker = document.querySelector(".ticker");
+  if (ticker) {
+    let offset = 0;
+    const speed = 0.5; // pixels per frame
+    function animateTicker() {
+      offset -= speed;
+      if (Math.abs(offset) >= ticker.scrollWidth / 2) {
+        offset = 0;
+      }
+      ticker.style.transform = `translateX(${offset}px)`;
+      requestAnimationFrame(animateTicker);
+    }
+    animateTicker();
+  }
+
+  // -------------------------------
+  // 5. TRADE BUTTONS DEMO (Update Balance)
+  // -------------------------------
+  const buyBtn = document.querySelector("#buy-btn") || document.querySelector(".trade-box .btn:nth-of-type(1)");
+  const sellBtn = document.querySelector("#sell-btn") || document.querySelector(".trade-box .btn:nth-of-type(2)");
+
+  if (buyBtn) {
+    buyBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#buy-amount")?.value) || 0;
+      const price = parseFloat(document.querySelector("#buy-price")?.value) || 0;
+      if (amount > 0 && price > 0) {
+        balance -= amount * price;
+        updateBalance();
+        alert(`Bought ${amount} coins for $${(amount*price).toFixed(2)}`);
+      } else {
+        alert("Enter valid amount and price");
+      }
+    });
+  }
+
+  if (sellBtn) {
+    sellBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#sell-amount")?.value) || 0;
+      const price = parseFloat(document.querySelector("#sell-price")?.value) || 0;
+      if (amount > 0 && price > 0) {
+        balance += amount * price;
+        updateBalance();
+        alert(`Sold ${amount} coins for $${(amount*price).toFixed(2)}`);
+      } else {
+        alert("Enter valid amount and price");
+      }
+    });
+  }
+
+  function updateBalance() {
+    if (userInfo) {
+      const balanceEl = userInfo.querySelector("span");
+      if (balanceEl) balanceEl.textContent = `$${balance.toFixed(2)}`;
+    }
+  }
+
+  // -------------------------------
+  // 6. DEPOSIT / WITHDRAW DEMO
+  // -------------------------------
+  const depositBtn = document.querySelector(".deposit-box .btn");
+  const withdrawBtn = document.querySelector(".withdraw-box .btn");
+
+  if (depositBtn) {
+    depositBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#deposit-amount")?.value) || 0;
+      if (amount > 0) {
+        balance += amount;
+        updateBalance();
+        alert(`Deposited $${amount.toFixed(2)}`);
+      } else {
+        alert("Enter a valid deposit amount");
+      }
+    });
+  }
+
+  if (withdrawBtn) {
+    withdrawBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.querySelector("#amount")?.value) || 0;
+      if (amount > 0 && amount <= balance) {
+        balance -= amount;
+        updateBalance();
+        alert(`Withdrew $${amount.toFixed(2)}`);
+      } else {
+        alert("Invalid withdrawal amount");
+      }
+    });
+  }
+
+  // -------------------------------
+  // 7. NAVIGATION LINKS (Demo Alerts)
+  // -------------------------------
+  const navLinks = document.querySelectorAll("a[href]");
+  navLinks.forEach(link => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if(href && href.endsWith(".html")) {
+        // Allow normal navigation in local testing
+      } else {
+        e.preventDefault();
+        alert("Navigation demo only");
+      }
+    });
+  });
+
+});</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - On-Chain</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      background: #0f0f15; /* dark background */
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Brand + Logo */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand img {
+      width: 40px; /* logo size */
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .brand-text {
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .welcome-text {
+      color: white;
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .sub-text {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .register-box {
+      max-width: 450px;
+      width: 100%;
+      padding: 40px;
+      background: rgba(48, 25, 52, 0.9); /* dark indigo */
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 0 20px rgba(48,25,52,0.6);
+    }
+
+    .register-box input {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0 20px 0;
+      border: none;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.4);
+      color: white;
+      font-size: 16px;
+    }
+
+    .register-box label {
+      font-size: 14px;
+      color: white;
+    }
+
+    .register-box a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    .register-box a:hover {
+      text-decoration: underline;
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 10px;
+      background: linear-gradient(90deg,#7c3aed,#c084fc);
+      font-size: 16px;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px #7c3aed;
+      border: none;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #c084fc;
+    }
+
+    .divider span {
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Brand + Logo -->
+  <div class="brand">
+    <img src="images/logo.png" alt="On-Chain Logo"> <!-- Replace with your logo path -->
+    <div class="brand-text">On-Chain</div>
+  </div>
+
+  <!-- Title and Subtitle -->
+  <div class="welcome-text">Create Account</div>
+  <div class="sub-text">Join On-Chain and start trading today</div>
+
+  <!-- REGISTER BOX -->
+  <div class="register-box">
+
+    <!-- First Name -->
+    <label for="first-name">First Name</label>
+    <input type="text" id="first-name" placeholder="Enter first name">
+
+    <!-- Last Name -->
+    <label for="last-name">Last Name</label>
+    <input type="text" id="last-name" placeholder="Enter last name">
+
+    <!-- Email -->
+    <label for="email">Email Address</label>
+    <input type="email" id="email" placeholder="Enter your email">
+
+    <!-- Phone Number -->
+    <label for="phone">Phone Number</label>
+    <input type="text" id="phone" placeholder="e.g +1 8384 8990 5364">
+
+    <!-- Login Password -->
+    <label for="password">Login Password</label>
+    <input type="password" id="password" placeholder="Set login password (8+ characters)">
+
+    <!-- Confirm Password -->
+    <label for="confirm-password">Confirm Password</label>
+    <input type="password" id="confirm-password" placeholder="Confirm your password">
+
+    <!-- Fund Password -->
+    <label for="fund-password">Fund Password</label>
+    <input type="password" id="fund-password" placeholder="Enter fund password">
+
+    <!-- Sign Up Button -->
+    <button class="btn">Sign Up</button>
+
+    <!-- Divider -->
+    <div class="divider" style="display:flex; align-items:center; margin:25px 0;">
+      <hr style="flex:1; border:none; height:1px; background:#1e293b;">
+      <span>Or continue</span>
+      <hr style="flex:1; border:none; height:1px; background:#1e293b;">
+    </div>
+
+    <!-- Google Sign Up -->
+    <button style="width:100%; padding:15px; border:none; border-radius:8px; 
+          background:#f43f5e; color:white; font-size:16px; cursor:pointer; margin-bottom:15px;">
+      Sign up with Google
+    </button>
+
+    <!-- Login link -->
+    <p style="text-align:center; margin-bottom:10px;">
+      Already have an account? <a href="login.html">Login</a>
+    </p>
+
+    <!-- Back to home -->
+    <p style="text-align:center;">
+      <a href="index.html">Back to Home</a>
+    </p>
+
+  </div>
+
+</body>
+</html>
